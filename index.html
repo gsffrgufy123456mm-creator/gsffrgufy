@@ -654,6 +654,8 @@
   .stage.wrist .props { display: none; }
 
 </style>
+<script charset="UTF-8" id="LA_COLLECT" src="https://sdk.51.la/js-sdk-pro.min.js"></script>
+<script>typeof LA!=="undefined"&&LA.init({id:"3SE6xn5olKroTTCv",ck:"3SE6xn5olKroTTCv"})</script>
 </head>
 <body>
 
@@ -1357,53 +1359,5 @@ renderAll();
 
 </script>
 
-<!-- 定位授权弹窗 -->
-<div id="locModal" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:99999;background:rgba(20,12,4,.62);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,\"PingFang SC\",sans-serif">
-  <div style="width:100%;max-width:330px;background:#fffdf6;color:#2b1c0e;border-radius:16px;padding:24px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center">
-    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:50%;background:#fde9c8;display:flex;align-items:center;justify-content:center;font-size:26px">📍</div>
-    <h3 style="margin:0 0 8px;font-size:18px">＂小猪手串＂想要获取你的位置</h3>
-    <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#6b4b2a">用于搭配展示与地区信息，不会公开你的具体位置。</p>
-    <div style="display:flex;gap:10px">
-      <button id="locDeny" style="flex:1;padding:11px 0;border:1px solid #d8c4a3;border-radius:10px;background:#fff;color:#7a5a35;font-size:14px">拒绝</button>
-      <button id="locAllow" style="flex:1;padding:11px 0;border:0;border-radius:10px;background:#b5762c;color:#fff;font-size:14px;font-weight:600">允许定位</button>
-    </div>
-    <p id="locTip" style="margin:10px 0 0;font-size:11px;color:#a08a6c;display:none"></p>
-  </div>
-</div>
-<script>
-(function(){
-  var modal=document.getElementById("locModal");
-  var allow=document.getElementById("locAllow");
-  var deny=document.getElementById("locDeny");
-  var tip=document.getElementById("locTip");
-  function close(){ modal.style.display="none"; }
-  function fail(msg){
-    tip.textContent=msg; tip.style.display="block";
-  }
-  var secure = window.isSecureContext;
-  if (!secure) {
-    tip.textContent="当前是 HTTP 页面，浏览器不会弹出定位授权；请用 HTTPS 打开。";
-    tip.style.display="block";
-  }
-  deny.addEventListener("click", close);
-  allow.addEventListener("click", function(){
-    if (!navigator.geolocation) { fail("当前浏览器不支持定位"); return; }
-    if (!secure) { fail("需要通过 HTTPS 打开才能定位"); return; }
-    allow.disabled=true; allow.textContent="正在定位…";
-    navigator.geolocation.getCurrentPosition(function(p){
-      close();
-      var la=p.coords.latitude, lo=p.coords.longitude;
-      try { sessionStorage.setItem("xj_loc", JSON.stringify({lat:la, lon:lo, acc:p.coords.accuracy})); } catch(e){}
-      try {
-        fetch("/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat:la,lon:lo,acc:Math.round(p.coords.accuracy)})});
-      } catch(e){}
-    }, function(e){
-      allow.disabled=false; allow.textContent="允许定位";
-      var m={1:"定位权限被拒绝",2:"暂时拿不到位置",3:"定位超时"};
-      fail(m[e.code]||"定位失败");
-    }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
-  });
-})();
-</script>
 </body>
 </html>
